@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>依附關係閃卡測驗</title>
+  <style>
+    body { font-family: "Microsoft JhengHei", sans-serif; text-align: center; background: #f8f9fa; }
+    .card { 
+      width: 80%; max-width: 600px; margin: 20px auto; padding: 30px; 
+      background: white; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    button { 
+      margin: 10px; padding: 10px 20px; font-size: 16px; 
+      border: none; border-radius: 6px; cursor: pointer; 
+      background: #007bff; color: white;
+    }
+    button:hover { background: #0056b3; }
+    #result { 
+      margin-top: 20px; font-weight: bold; font-size: 18px; 
+      white-space: pre-line; padding: 20px; border-radius: 12px; 
+    }
+    .image-box {
+      margin-top: 20px;
+    }
+    .image-box img {
+      width: 150px; height: 150px; border-radius: 12px; object-fit: cover;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    #progress {
+      font-size: 16px; font-weight: bold; margin: 10px 0; color: #333;
+    }
+    a button { background: #FF9800; }
+    a button:hover { background: #F57C00; }
+  </style>
+</head>
+<body>
+  <h1>依附關係閃卡測驗</h1>
+  <div id="progress"></div>
+  <div class="card" id="cardBox">
+    <p id="question">點擊「開始測驗」進行</p>
+  </div>
+  <button onclick="startQuiz()">開始測驗</button>
+  <div id="options"></div>
+  <div id="result"></div>
+  <div class="image-box" id="imageBox"></div>
+
+  <script>
+    const cards = [
+      { q: "1. 伴侶晚回家沒有解釋，你第一個念頭是什麼？",
+        a: { "安全型": "可能只是有事耽擱，我可以之後再問清楚。",
+             "焦慮型": "他是不是不在乎我？是不是要拋棄我？",
+             "逃避型": "不關我的事，我自己也能過得好。",
+             "混亂型": "我想靠近，但又覺得他不可靠。" } },
+      { q: "2. 你在重要場合分享意見時，朋友沒有回應，你會怎麼感覺？",
+        a: { "安全型": "也許他沒聽到，我可以再說一次。",
+             "焦慮型": "是不是我說得很糟？他不喜歡我嗎？",
+             "逃避型": "沒差，我就不說了。",
+             "混亂型": "覺得想被肯定，又氣自己太在意。" } },
+      { q: "3. 你感到很難過，但身邊的人似乎沒注意到，你會怎麼做？",
+        a: { "安全型": "我會主動告訴他們我的需要。",
+             "焦慮型": "我會希望對方自動來安慰我。",
+             "逃避型": "我選擇自己忍耐，不讓別人知道。",
+             "混亂型": "我會想靠近，但同時又覺得他們靠不住。" } },
+      { q: "4. 當你和伴侶吵架時，你最可能的反應是？",
+        a: { "安全型": "冷靜下來，找時間再談。",
+             "焦慮型": "不斷追問，直到對方回應。",
+             "逃避型": "選擇沉默或離開現場。",
+             "混亂型": "又想靠近又想推開，情緒很混亂。" } },
+      { q: "5. 當你需要幫助時，你會怎麼做？",
+        a: { "安全型": "直接開口請求幫忙。",
+             "焦慮型": "期待對方自動發現並幫助我。",
+             "逃避型": "自己想辦法，不麻煩別人。",
+             "混亂型": "想開口，但又怕被拒絕。" } },
+      { q: "6. 當朋友取消和你的約定時，你會怎麼想？",
+        a: { "安全型": "他可能真的有事，下次再約就好。",
+             "焦慮型": "是不是我不重要，所以他放我鴿子？",
+             "逃避型": "剛好也省事，我一個人也行。",
+             "混亂型": "覺得受傷，但又不想表現出來。" } },
+      { q: "7. 在團體中，當別人沒有採納你的意見時，你的感受是？",
+        a: { "安全型": "尊重不同選擇，之後再分享。",
+             "焦慮型": "懷疑是不是自己不好或被忽視。",
+             "逃避型": "乾脆不再表達意見。",
+             "混亂型": "想被接受，但又害怕再度被拒絕。" } },
+      { q: "8. 當你遇到壓力時，你最常的反應是？",
+        a: { "安全型": "尋求支持並積極面對。",
+             "焦慮型": "不斷擔心別人會怎麼看我。",
+             "逃避型": "封閉自己，假裝沒事。",
+             "混亂型": "一方面想依賴，一方面又推開他人。" } },
+      { q: "9. 如果你需要長時間分開與親近的人相處，你會？",
+        a: { "安全型": "保持聯絡，內心仍有安全感。",
+             "焦慮型": "擔心對方會忘了我或拋棄我。",
+             "逃避型": "反而覺得輕鬆自在。",
+             "混亂型": "既想黏著又害怕太依賴。" } },
+      { q: "10. 當你覺得被批評時，你最常的反應是？",
+        a: { "安全型": "先理解內容，再調整自己。",
+             "焦慮型": "覺得自己很差，被否定。",
+             "逃避型": "表面冷靜，但心裡想遠離。",
+             "混亂型": "同時想解釋又覺得很受傷。" } }
+    ];
+
+    let index = -1;
+    let scores = { "安全型": 0, "焦慮型": 0, "逃避型": 0, "混亂型": 0 };
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startQuiz() {
+      index = -1;
+      scores = { "安全型": 0, "焦慮型": 0, "逃避型": 0, "混亂型": 0 };
+      document.getElementById("result").innerText = "";
+      document.getElementById("imageBox").innerHTML = "";
+      document.getElementById("progress").innerText = "";
+      nextCard();
+    }
+
+    function nextCard() {
+      index++;
+      if (index >= cards.length) {
+        showSummary();
+        return;
+      }
+
+      document.getElementById("progress").innerText = `第 ${index + 1} / ${cards.length} 題`;
+      document.getElementById("question").innerText = cards[index].q;
+
+      const opts = cards[index].a;
+      let shuffled = shuffle(Object.entries(opts));
+
+      let html = "";
+      shuffled.forEach(([type, text]) => {
+        html += `<button onclick="choose('${type}')">${text}</button><br>`;
+      });
+
+      document.getElementById("options").innerHTML = html;
+    }
+
+    function choose(type) {
+      scores[type]++;
+      nextCard();
+    }
+
+    function showSummary() {
+      document.getElementById("progress").innerText = "";
+      document.getElementById("question").innerText = "測驗結束！以下是你的總結：";
+      document.getElementById("options").innerHTML = "";
+      
+      let summary = "【你的依附型態統計】\n";
+      let maxType = null;
+      let maxScore = -1;
+
+      for (let type in scores) {
+        summary += type + ": " + scores[type] + " 分\n";
+        if (scores[type] > maxScore) {
+          maxScore = scores[type];
+          maxType = type;
+        }
+      }
+
+      let analysis = "";
+      let color = "#000";
+      let image = "";
+
+      switch(maxType) {
+        case "安全型":
+          analysis = "🌳 你能自在依靠他人，並表達需要，展現健康的依附模式。";
+          color = "#4CAF50"; image = "https://i.imgur.com/zL5gkF5.png"; break;
+        case "焦慮型":
+          analysis = "🔥 你很重視他人的回應與肯定，有時因害怕被忽視而過度依賴。";
+          color = "#E53935"; image = "https://i.imgur.com/h0TtBBo.png"; break;
+        case "逃避型":
+          analysis = "❄️ 你傾向壓抑需求，保持獨立，避免被他人過度牽制或拒絕。";
+          color = "#1E88E5"; image = "https://i.imgur.com/kRpDqlg.png"; break;
+        case "混亂型":
+          analysis = "🌗 你可能同時渴望親近卻害怕傷害，內心矛盾，需要更多安全感。";
+          color = "#6A1B9A"; image = "https://i.imgur.com/sSM5VSk.png"; break;
+      }
+
+      document.getElementById("result").style.background = color;
+      document.getElementById("result").style.color = "white";
+      document.getElementById("result").innerText = summary + "\n👉 最主要傾向：" + maxType + "\n" + analysis;
+
+      document.getElementById("imageBox").innerHTML = `
+        <img src="${image}" alt="${maxType}象徵圖像"><br>
+        <button onclick="startQuiz()">🔄 重新測驗</button>
+        <a href="https://www.facebook.com/zentangle.olivia" target="_blank">
+          <button>🔗 筑山繪育</button>
+        </a>
+      `;
+    }
+  </script>
+</body>
+</html>
